@@ -118,15 +118,37 @@ footer {
 <footer>PROJECT JARVIS • VERSION 0.1</footer>
 
 <script>
-function sendMessage() {
+async function sendMessage() {
   const input = document.getElementById("question");
   const box = document.getElementById("messages");
-  if (!input.value.trim()) return;
-  box.innerHTML += "<p>YOU: " + escapeHTML(input.value) + "</p>";
-  box.innerHTML += "<p>JARVIS: Yapay zekâ beynim henüz bağlanmadı. Bu bağlantıyı sonraki aşamada kuracağız.</p>";
+  const text = input.value.trim();
+  if (!text) return;
+
+  box.innerHTML += "<p><b>YOU:</b> " + escapeHTML(text) + "</p>";
   input.value = "";
   box.scrollTop = box.scrollHeight;
+
+  const loading = document.createElement("p");
+  loading.textContent = "JARVIS düşünüyor...";
+  box.appendChild(loading);
+  box.scrollTop = box.scrollHeight;
+
+  const tasks = JSON.parse(localStorage.getItem("jarvisTasks") || "[]").join("\n");
+
+  try {
+    const { askJarvis, speakTurkish } = await import("./brain.js");
+    const reply = await askJarvis(text, tasks);
+    loading.remove();
+    box.innerHTML += "<p><b>JARVIS:</b> " + escapeHTML(reply) + "</p>";
+    box.scrollTop = box.scrollHeight;
+    speakTurkish(reply);
+  } catch (err) {
+    loading.remove();
+    box.innerHTML += "<p><b>JARVIS:</b> Hata — " + escapeHTML(err.message) + "</p>";
+    box.scrollTop = box.scrollHeight;
+  }
 }
+
 
 function escapeHTML(text) {
   return text.replace(/[&<>"']/g, c => ({
@@ -166,6 +188,16 @@ function showTasks() {
     tasks.map(t => "<div class='task'>◈ " + escapeHTML(t) + "</div>").join("");
 }
 showTasks();
+</script>
+  <input id="apiKeyInput" type="password" placeholder="API anahtarı" />
+<button id="saveKeyBtn" type="button">Kaydet</button>
+<script type="module">
+  import { saveApiKey } from "./brain.js";
+  document.getElementById("saveKeyBtn").onclick = () => {
+    saveApiKey(document.getElementById("apiKeyInput").value);
+    document.getElementById("apiKeyInput").value = "";
+    alert("Tamam, kaydedildi.");
+  };
 </script>
 </body>
 </html>
