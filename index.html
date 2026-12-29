@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b18">
+<title>JARVIS AI</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:#050b18;
+  color:#d8edff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+  padding:24px 18px;
+}
+header {
+  text-align:center;
+  padding-top:35px;
+}
+h1 {
+  color:#45baff;
+  letter-spacing:8px;
+  font-size:34px;
+  text-shadow:0 0 20px #168cff;
+}
+.status { color:#70d9ff; font-size:13px; }
+.orb {
+  width:155px;height:155px;
+  border:2px solid #28aaff;
+  border-radius:50%;
+  margin:45px auto 20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:48px;
+  color:#50caff;
+  box-shadow:0 0 25px #087dff, inset 0 0 25px #087dff;
+  animation:pulse 2s infinite alternate;
+}
+@keyframes pulse {
+  to { box-shadow:0 0 45px #087dff, inset 0 0 35px #087dff; }
+}
+.card {
+  background:#0c1930;
+  border:1px solid #164b75;
+  border-radius:15px;
+  padding:17px;
+  margin:18px 0;
+}
+input {
+  width:100%;
+  padding:13px;
+  background:#071222;
+  color:white;
+  border:1px solid #2679a9;
+  border-radius:9px;
+  margin:8px 0;
+}
+button {
+  background:#087dce;
+  color:white;
+  border:0;
+  border-radius:9px;
+  padding:12px 16px;
+  margin:4px;
+  font-weight:bold;
+}
+button:active { background:#04558e; }
+#messages {
+  max-height:220px;
+  overflow:auto;
+  font-size:14px;
+  line-height:1.5;
+}
+.task {
+  padding:10px;
+  border-bottom:1px solid #164b75;
+}
+footer {
+  text-align:center;
+  color:#63839d;
+  font-size:11px;
+  margin-top:35px;
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="status">● SYSTEM ONLINE</div>
+  <h1>J.A.R.V.I.S.</h1>
+  <div>PERSONAL AI ASSISTANT</div>
+</header>
+
+<div class="orb">J</div>
+
+<div class="status" style="text-align:center">
+  READY FOR COMMAND
+</div>
+
+<section class="card">
+  <h3>◈ JARVIS İLE KONUŞ</h3>
+  <div id="messages">JARVIS: Merhaba. Sistem arayüzü hazır. Yapay zekâ bağlantısı henüz kurulmadı.</div>
+  <input id="question" placeholder="Bir şey yaz...">
+  <button onclick="sendMessage()">GÖNDER</button>
+  <button onclick="listen()">🎙️ KONUŞ</button>
+</section>
+
+<section class="card">
+  <h3>◈ GÜNLÜK GÖREVLER</h3>
+  <input id="taskInput" placeholder="Yeni görev ekle...">
+  <button onclick="addTask()">GÖREV EKLE</button>
+  <div id="tasks"></div>
+</section>
+
+<footer>PROJECT JARVIS • VERSION 0.1</footer>
+
+<script>
+function sendMessage() {
+  const input = document.getElementById("question");
+  const box = document.getElementById("messages");
+  if (!input.value.trim()) return;
+  box.innerHTML += "<p>YOU: " + escapeHTML(input.value) + "</p>";
+  box.innerHTML += "<p>JARVIS: Yapay zekâ beynim henüz bağlanmadı. Bu bağlantıyı sonraki aşamada kuracağız.</p>";
+  input.value = "";
+  box.scrollTop = box.scrollHeight;
+}
+
+function escapeHTML(text) {
+  return text.replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  }[c]));
+}
+
+function listen() {
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Speech) {
+    alert("Ses tanıma bu tarayıcıda desteklenmiyor.");
+    return;
+  }
+  const recognition = new Speech();
+  recognition.lang = "tr-TR";
+  recognition.onresult = e => {
+    document.getElementById("question").value =
+      e.results[0][0].transcript;
+  };
+  recognition.start();
+}
+
+function addTask() {
+  const input = document.getElementById("taskInput");
+  if (!input.value.trim()) return;
+  const tasks = JSON.parse(localStorage.getItem("jarvisTasks") || "[]");
+  tasks.push(input.value.trim());
+  localStorage.setItem("jarvisTasks", JSON.stringify(tasks));
+  input.value = "";
+  showTasks();
+}
+
+function showTasks() {
+  const tasks = JSON.parse(localStorage.getItem("jarvisTasks") || "[]");
+  document.getElementById("tasks").innerHTML =
+    tasks.map(t => "<div class='task'>◈ " + escapeHTML(t) + "</div>").join("");
+}
+showTasks();
+</script>
+</body>
+</html>
